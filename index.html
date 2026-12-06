@@ -241,7 +241,7 @@ body{background:radial-gradient(1200px 600px at 50% -10%,#e0f7f4 0,#f2f6f7 60%)}
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
-/* ===== 法規數字（萬元）：來源見頁尾說明 ===== */
+/* 法規數字（萬元） */
 var LAW={estate115:1333,gift115:244,estate116:1492,gift116:273,retAgeLabor:65,lifeProtYears:10,
  copayEvt:5.7,copayYr:9.5,stay:7,ward:3000,selfpay:10,canSelf:100,canMonths:6,ltcMon:40000,ltcYrs:5,ltcGov:15600,disCap:20};
 
@@ -415,7 +415,7 @@ function sixCard(R){var T=sixCalc(R),n=[0,0,0];T.forEach(function(x){n[x.L]++});
  SIXHOW='<div class="card six">'+QA('📐','六項指標是怎麼算的？','每項的算式與分界都列在下面；優良、良好、起步的分界是自訂經驗值。','n')+'<div class="sdet">'+T.map(function(x){return '<p><b>'+x.n+'</b>：'+x.how+'</p>'}).join('')+'<p class="sf">參考值（≥6 個月、<50%、≤1/3、≥10%、>100%、趨近 100%）是本工具採用的常見設定。優良／良好／起步的分界線是依參考值自訂的經驗值，不是法規，也沒有逐項對照官方標準。範例客戶為虛構資料。</p></div></div>';
  return h}
 
-/* ===== 夢想清單、規劃前後、行動清單、假設頁 ===== */
+/* 夢想清單、規劃前後、行動清單、假設頁 */
 function dreamCalc(R){var age=num('age'),ret=RETA(),r1=eror1()/100,cpi=ecpi()/100,G=[];
  function pv(a,y){return a/Math.pow(1+r1,y)}
  G.push({ic:'🧰',n:'緊急備用金',y:0,amt:R.emNeed,pv:R.emNeed,star:5,note:'6 個月的生活與貸款開銷，現在就要有'});
@@ -478,11 +478,11 @@ function asmCard(R){var D0=dreamCalc(R);
  +'<div class="asb" style="border-color:#d9730d;background:#fff7ed"><div class="ash" style="color:#c2570c">哪些沒查證、哪些是自訂</div><p>① 勞保、勞退金額是你自己填的，沒有連到勞保局查。</p><p>② 通膨、報酬率預設是歷史平均，不代表未來。</p><p>③ 遺產稅與贈與稅免稅額是內建的數字（來源標示為財政部公告），不會自動更新，請以最新公告為準，也沒有計入各項扣除額。</p><p>④ 六大指標與財務自由度的優良、良好、起步分界，夢想清單的重要度星數，行動清單的時限，都是自訂的經驗值，不是法規。</p><p>⑤ 保障需求是簡化算法，不是保險建議，也不指定任何公司或商品。</p><p>⑥ 範例客戶是虛構的，資料只存在這台裝置。</p></div></div>';
  return h}
 
-/* ===== 每張卡：主題＋答案 ===== */
+/* 每張卡：主題＋答案 */
 function QA(ic,q,a,st){return '<h2>'+ic+' <span class="qk">主題</span>'+q+'</h2><div class="ans a'+(st||'n')+'"><b>答案</b>'+a+'</div>'}
 function stOf(sc){return sc>=75?'g':sc>=50?'o':'r'}
 
-/* ===== 自備：保障缺口可用閒置資產補多少（不重複計算） ===== */
+/* 保障缺口可用閒置資產補多少（不重複計算） */
 function selfFund(R){var cash=num('cash'),inv=num('inv'),em=R.emNeed||0,edu=num('edu')>0?num('edu'):0;
  var cashFree=Math.max(cash-em,0);
  var invFree=0;if(R.asm&&R.ach>=1&&R.simBase){var iv0=invG(),slo=0,shi=iv0;for(var it=0;it<22;it++){var smd=(slo+shi)/2,so={};for(var sk in R.simBase)so[sk]=R.simBase[sk];so.inv0=iv0-smd;if(sim(so).ach>=1)slo=smd;else shi=smd}invFree=slo} // 閒置投資=實際模擬今天最多可移出仍達成的金額
@@ -509,7 +509,7 @@ function pM(k){return num(k+'_t')==1?num(k+'_v'):0}
 function pL(k){return num(k+'_t')==1?0:num(k+'_v')}
 function penM(){return pM('bli')+pM('lab')+pM('oth')}
 function penL(){return pL('bli')+pL('lab')+pL('oth')}
-/* 領取年齡：留空＝退休即領；早於退休也視為退休時才開始算（退休前收入不計入） */
+/* 領取年齡：留空＝退休即領 */
 function srcAge(k,ret){return Math.max(has(k+'_a')?num(k+'_a'):ret,ret)}
 function penAt(a,ret){var t=0;['bli','lab','oth'].forEach(function(k){if(srcAge(k,ret)<=a)t+=pM(k)});return t}
 var SRCN={bli:'勞保',lab:'勞退',oth:'其他退休金'};
@@ -540,7 +540,7 @@ function sim(o){var age=num('age'),ret=o.ret,life=Math.max(num('life'),ret+1),cp
    if(gEnd&&a<gEnd){gDC+=dc;gDV+=dv}
    if(cashOut===null&&c<=0.0000001&&sp>0)cashOut=a+1;
    if(bal<=0&&depl===null&&a<life){depl=a+1}if(depl!==null){bal=0;c=0;v=0}}}
- if(balRet===null)balRet=bal;var need=0,cumn=0;for(var a2=ret;a2<life;a2++){cumn+=Math.max((o.rmon-penAt(a2,ret))*12/10000*Math.pow(1+cpi,a2-age)-passX(a2),0)/Math.pow(1+r2,a2-ret+1);var pl2=0;lumps.forEach(function(x){if(x.a===a2&&x.a>ret)pl2+=num(x.k+'_v')/Math.pow(1+r2,a2-ret)});cumn-=pl2;if(cumn>need)need=cumn} // 需求=累計折現淨支出最高點
+ if(balRet===null)balRet=bal;var need=0,cumn=0;for(var a2=ret;a2<life;a2++){cumn+=Math.max((o.rmon-penAt(a2,ret))*12/10000*Math.pow(1+cpi,a2-age)-passX(a2),0)/Math.pow(1+r2,a2-ret+1);var pl2=0;lumps.forEach(function(x){if(x.a===a2&&x.a>ret)pl2+=num(x.k+'_v')/Math.pow(1+r2,a2-ret)});cumn-=pl2;if(cumn>need)need=cumn}
  need=Math.max(need,0);
  return {series:series,depl:depl,balRet:balRet,need:need,ach:need>0?balRet/need:1,gDC:gDC,gDV:gDV,cashOut:cashOut,cashAtRet:cashAtRet}}
 function calc(){
@@ -626,7 +626,7 @@ function curve(R){var s=R.series;if(s.length<2)return '';var W=640,H=268,pl=48,p
 
 /* ===== 結果頁 ===== */
 
-/* ===== 3D 函式（只畫圖，數字全部來自上面的計算） ===== */
+/* 3D 函式（只畫圖，數字來自上面計算） */
 var RY=-28,RX=-22;
 function cuboid(w,h,bot,col){ // col: [front,side,top]
  var d=w;
@@ -672,7 +672,7 @@ function dim3d(dim){var T=dim.map(function(d){return {parts:[{frac:Math.max(d.s/
  return scene3d('dim',T,150,1)}
 
 
-/* ===== 最後一頁：建議與總結 ===== */
+/* 最後一頁：建議與總結 */
 function sumCard(R){var T=sixCalc(R),n=[0,0,0];T.forEach(function(x){n[x.L]++});
  var GB=gapAns(R),L=actList(R).filter(function(x){return x.m!==12}).slice(0,5);
  var dr=R.assets>0?R.debtRatio*100:(R.debt>0?100:0);
@@ -768,7 +768,7 @@ function mcCompute(R){var S=mcSetup(R);if(!S||!has('ror2'))return null;var n=S.l
  var deadA=E.da.filter(function(x){return x<S.life}).sort(function(a,b){return a-b});res.dep={};[0.1,0.5,0.9].forEach(function(q){res.dep[q]=deadA.length?deadA[Math.min(deadA.length-1,Math.floor(q*MC_RUNS))]:null});
  /* 要有 90% 把握，退休後每月最多可花多少（今天的物價） */
  var lo=0,hi=Math.max(rm*3,100000),capped=false;
- if(mcEng(S,Z,MC_RUNS,hi,false)/MC_RUNS>=0.9){capped=true;lo=hi}else{for(var k=0;k<14;k++){var mid=(lo+hi)/2;if(mcEng(S,Z,MC_RUNS,mid,false)/MC_RUNS>=0.9)lo=mid;else hi=mid}} // 用全部3000次模擬，與主模擬一致
+ if(mcEng(S,Z,MC_RUNS,hi,false)/MC_RUNS>=0.9){capped=true;lo=hi}else{for(var k=0;k<14;k++){var mid=(lo+hi)/2;if(mcEng(S,Z,MC_RUNS,mid,false)/MC_RUNS>=0.9)lo=mid;else hi=mid}}
  res.safeMon=Math.floor(lo/1000)*1000;res.safeCap=capped;
  /* 安全提領率 */
  var f=Math.pow(1+S.cpi,S.ret-S.age);res.sp0=S.spAt(S.ret,rm);res.f=f;res.bal=R.balRet;res.rate0=R.balRet>0?res.sp0/R.balRet:(res.sp0>0?9:0);
@@ -795,12 +795,13 @@ function swrCard(R){var M=R.mc||mcCompute(R);if(!M)return '';R.mc=M;var S=M.S,n=
  var h='<div class="card">'+QA('🧮','退休後每年領多少，比較安全？',ans,st)
  +'<div class="lead">「提領率」＝退休第一年從投資資產領出的錢，除以退休時的資產。比例越低越安全。退休金與年金先扣掉，只算要從資產補的部分。</div>';
  h+='<div style="margin:6px 0">';
- rows.forEach(function(r,i){var mon=M.bal*r[1]/12*10000/M.f,you=i===0;
+ rows.forEach(function(r,i){var mon=M.bal*r[1]/12*10000/M.f,monF=mon*M.f,you=i===0;
   var ok=need0||mon>=M.sp0/12*10000/M.f*0.9999;
   var col=you?(st==='g'?CG:st==='o'?CO:CR):'#1e293b';
-  h+='<div class="smr" style="border-left:8px solid '+(you?col:'#94a3b8')+';'+(you?'background:#f0fdf4;':'')+'"><b style="font-size:17px">'+r[0]+'</b><span style="font-size:22px;font-weight:900;color:'+col+'">'+(you&&need0?'已達成目標':fmt(r[1]*100,1)+'%')+'</span><span class="smd">退休時每月可領約 '+fmt(mon)+' 元（今天的物價）'+(you?'':(ok?'，夠用':'，不夠'))+'</span></div>'});
+  var amt=(you&&need0)?'不需要從資產提領':'退休第一年每月約 '+fmt(monF)+' 元，相當於今天的 '+fmt(mon)+' 元';
+  h+='<div class="smr" style="border-left:8px solid '+(you?col:'#94a3b8')+';'+(you?'background:#f0fdf4;':'')+'"><b style="font-size:17px">'+r[0]+'</b><span style="font-size:22px;font-weight:900;color:'+col+'">'+(you&&need0?'已達成目標':fmt(r[1]*100,1)+'%')+'</span><span class="smd">'+amt+(you?'':(ok?'，夠用':'，不夠'))+'</span></div>'});
  h+='</div>';
- h+='<div class="note">「夠用」＝按這個提領率算出的每月金額，不少於你需要從資產補的金額（每月約 '+(need0?'已達成目標':fmt(M.sp0/12*10000/M.f)+' 元，今天的物價')+'）。<br>參考線的來源與限制：Morningstar《State of Retirement Income》（2025 年版，美國市場資料）算出 3.9%，條件是退休 30 年、90% 的機率不會花光、每年固定調整通膨、不含退休金。Bengen 在 2025 年把他的研究更新為 4.7%（美國歷史資料）。這些是國外研究，不是台灣市場的結果，也不是預測。'+(n!==30?'你的規劃退休期間是 '+n+' 年，研究基準是 30 年；期間較短可以領高一點，較長要抓低一點。':'')+'</div></div>';
+ h+='<div class="note">「夠用」＝按這個提領率算出的每月金額，不少於你需要從資產補的金額（'+(need0?'已達成目標':'退休第一年每月約 '+fmt(M.sp0/12*10000)+' 元，相當於今天的 '+fmt(M.sp0/12*10000/M.f)+' 元')+'）。「相當於今天」是用通膨每年 '+(Math.round(S.cpi*1000)/10)+'% 把退休當時的錢折回今天的購買力。<br>參考線的來源與限制：Morningstar《State of Retirement Income》（2025 年版，美國市場資料）算出 3.9%，條件是退休 30 年、90% 的機率不會花光、每年固定調整通膨、不含退休金。Bengen 在 2025 年把他的研究更新為 4.7%（美國歷史資料）。這些是國外研究，不是台灣市場的結果，也不是預測。'+(n!==30?'你的規劃退休期間是 '+n+' 年，研究基準是 30 年；期間較短可以領高一點，較長要抓低一點。':'')+'</div></div>';
  return h}
 function mcSetup(R){var age=num('age'),ret=RETA(),life=Math.max(num('life'),ret+1),cpi=ecpi()/100,lumps=srcList(ret).filter(function(x){return !x.m&&x.a<life});
  return {age:age,ret:ret,life:life,cpi:cpi,r1:eror1()/100,r2:num('ror2')/100,s1:mcV1()/100,s2:mcV2()/100,start:num('cash')+invG(),startC:num('cash'),cr:CASH_RATE/100,iy:iyEff(ret),contrib:num('dca')*12/10000,
