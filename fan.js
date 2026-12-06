@@ -1,9 +1,9 @@
 (function(){
 function mcPaths(S,runs){var n=S.life-S.age,Z=mcZ(n),rm=num('rmon'),sp=[],lp=[],Y=[];
  for(var t=0;t<n;t++){var a=S.age+t;sp.push(S.spAt(a,rm));lp.push(S.lumpAt(a))}
- for(var i=0;i<runs;i++){var bal=S.start,off=i*n,row=[];
+ for(var i=0;i<runs;i++){var bal=S.start,off=i*n,row=[],cp=S.startC||0;
   for(var t2=0;t2<n;t2++){var a2=S.age+t2;bal+=lp[t2];
-   if(a2<S.ret){bal=bal*(1+Math.max(S.r1+S.s1*Z[off+t2],-0.95))+((a2-S.age)<S.iy?S.contrib:0)}
+   if(a2<S.ret){var rr=Math.max(S.r1+S.s1*Z[off+t2],-0.95),iv=bal-cp;cp=cp*(1+(S.cr||0));bal=iv*(1+rr)+((a2-S.age)<S.iy?S.contrib:0)+cp}
    else{bal=bal*(1+Math.max(S.r2+S.s2*Z[off+t2],-0.95))-sp[t2];if(bal<=0)bal=0}
    row.push(bal)}
   Y.push(row)}
