@@ -4,14 +4,15 @@ function mcPaths(S,runs){var n=S.life-S.age,Z=mcZ(n),rm=num('rmon'),sp=[],lp=[],
  for(var i=0;i<runs;i++){var bal=S.start,off=i*n,row=[],cp=S.startC||0;
   for(var t2=0;t2<n;t2++){var a2=S.age+t2;bal+=lp[t2];
    if(a2<S.ret){var rr=Math.max(S.r1+S.s1*Z[off+t2],-0.95),iv=bal-cp;cp=cp*(1+(S.cr||0));bal=iv*(1+rr)+((a2-S.age)<S.iy?S.contrib:0)+cp}
-   else{bal=bal*(1+Math.max(S.r2+S.s2*Z[off+t2],-0.95))-sp[t2];if(bal<=0)bal=0}
+   else{bal=bal*(1+S.r2)-sp[t2];if(bal<=0)bal=0}
    row.push(bal)}
   Y.push(row)}
  return Y}
 window.mcFanSvg=function(M,S){
  if(!M||!S)return '';var n=M.n,runs=M.runs;if(!n||n<2)return '';
  var Y=mcPaths(S,runs),P=[[],[],[]],ps=[0.1,0.5,0.9];
- for(var t=0;t<n;t++){var col=new Array(runs);for(var i=0;i<runs;i++)col[i]=Y[i][t];
+ if(M.selIdx){for(var q3=0;q3<3;q3++)P[q3]=Y[M.selIdx[q3]].slice()}
+ else for(var t=0;t<n;t++){var col=new Array(runs);for(var i=0;i<runs;i++)col[i]=Y[i][t];
   col.sort(function(x,y){return x-y});
   for(var q=0;q<3;q++)P[q].push(col[Math.min(runs-1,Math.floor(ps[q]*runs))])}
  var ymax=0;for(var j=0;j<n;j++)if(P[2][j]>ymax)ymax=P[2][j];
@@ -42,5 +43,5 @@ window.mcFanSvg=function(M,S){
  for(var k=0;k<3;k++){h+='<line x1="'+lx+'" y1="'+(H-10)+'" x2="'+(lx+16)+'" y2="'+(H-10)+'" stroke="'+lg[k][1]+'" stroke-width="3.5"/>';
   h+='<text x="'+(lx+21)+'" y="'+(H-6)+'" font-size="12.5" font-weight="800" fill="#1f2a44">'+lg[k][0]+'</text>';lx+=21+lg[k][0].length*13.5+14}
  h+='</svg>';
- return h+'<div class="note">圖怎麼看：這是同一批 3,000 次模擬畫出來的，三條線是每年資產「最好的一成、中間、最差的一成」。紅線碰到 0＝在那種行情下，錢在那個年齡用完。</div>'}
+ return h+'<div class="note">圖怎麼看：同一批 3,000 次模擬中，挑出「退休那年資產」最好的一成、中間、最差的一成這三種行情；退休前每年隨機，退休後用固定報酬率 '+fmt(S.r2*100,1)+'% 走到 '+S.life+' 歲。紅線碰到 0＝在那種行情下，錢在那個年齡用完。</div>'}
 })();
