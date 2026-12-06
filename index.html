@@ -540,7 +540,7 @@ function sim(o){var age=num('age'),ret=o.ret,life=Math.max(num('life'),ret+1),cp
    if(gEnd&&a<gEnd){gDC+=dc;gDV+=dv}
    if(cashOut===null&&c<=0.0000001&&sp>0)cashOut=a+1;
    if(bal<=0&&depl===null&&a<life){depl=a+1}if(depl!==null){bal=0;c=0;v=0}}}
- if(balRet===null)balRet=bal;var need=0,cumn=0;for(var a2=ret;a2<life;a2++){cumn+=Math.max((o.rmon-penAt(a2,ret))*12/10000*Math.pow(1+cpi,a2-age)-passX(a2),0)/Math.pow(1+r2,a2-ret+1);var pl2=0;lumps.forEach(function(x){if(x.a===a2&&x.a>ret)pl2+=num(x.k+'_v')/Math.pow(1+r2,a2-ret)});cumn-=pl2;if(cumn>need)need=cumn} // 需求=累計折現淨支出最高點：晚到一次金不能補早年短缺，達成率>=100%即資產不提早用完
+ if(balRet===null)balRet=bal;var need=0,cumn=0;for(var a2=ret;a2<life;a2++){cumn+=Math.max((o.rmon-penAt(a2,ret))*12/10000*Math.pow(1+cpi,a2-age)-passX(a2),0)/Math.pow(1+r2,a2-ret+1);var pl2=0;lumps.forEach(function(x){if(x.a===a2&&x.a>ret)pl2+=num(x.k+'_v')/Math.pow(1+r2,a2-ret)});cumn-=pl2;if(cumn>need)need=cumn} // 需求=累計折現淨支出最高點
  need=Math.max(need,0);
  return {series:series,depl:depl,balRet:balRet,need:need,ach:need>0?balRet/need:1,gDC:gDC,gDV:gDV,cashOut:cashOut,cashAtRet:cashAtRet}}
 function calc(){
@@ -754,22 +754,23 @@ function mcV2(){return has('vol2')?num('vol2'):MC_DEFV2}
 function mcZ(n){if(MC_ZC[n])return MC_ZC[n];var rnd=mcRng(20261206),Z=new Float32Array(MC_RUNS*n);
  for(var i=0;i<Z.length;i+=2){var u=Math.max(rnd(),1e-12),v=rnd(),m=Math.sqrt(-2*Math.log(u));Z[i]=m*Math.cos(2*Math.PI*v);if(i+1<Z.length)Z[i+1]=m*Math.sin(2*Math.PI*v)}
  return MC_ZC[n]=Z}
-function mcEng(S,Z,runs,rmon,collect){var ok=0,fin=collect?[]:null,n=S.life-S.age,sp=[],lp=[];
+function mcEng(S,Z,runs,rmon,collect){var ok=0,fin=collect?[]:null,da=collect?[]:null,n=S.life-S.age,sp=[],lp=[];
  for(var t=0;t<n;t++){var a=S.age+t;sp.push(S.spAt(a,rmon));lp.push(S.lumpAt(a))}
- for(var i=0;i<runs;i++){var bal=S.start,dead=false,off=i*n,cp=S.startC||0;
+ for(var i=0;i<runs;i++){var bal=S.start,dead=false,dA=S.life,off=i*n,cp=S.startC||0;
   for(var t2=0;t2<n;t2++){var a2=S.age+t2;bal+=lp[t2];
    if(a2<S.ret){var rr=Math.max(S.r1+S.s1*Z[off+t2],-0.95),iv=bal-cp;cp=cp*(1+(S.cr||0));bal=iv*(1+rr)+((a2-S.age)<S.iy?S.contrib:0)+cp}
-   else{bal=bal*(1+Math.max(S.r2+S.s2*Z[off+t2],-0.95))-sp[t2];if(bal<=0){dead=true;break}}}
-  if(!dead)ok++;if(collect)fin.push(dead?0:bal)}
- return collect?{ok:ok,fin:fin}:ok}
+   else{bal=bal*(1+Math.max(S.r2+S.s2*Z[off+t2],-0.95))-sp[t2];if(bal<=0){dead=true;dA=a2;break}}}
+  if(!dead)ok++;if(collect){fin.push(dead?0:bal);da.push(dA)}}
+ return collect?{ok:ok,fin:fin,da:da}:ok}
 function mcPct(a,p){var s=a.slice().sort(function(x,y){return x-y});return s[Math.min(s.length-1,Math.floor(p*s.length))]}
 function mcCompute(R){var S=mcSetup(R);if(!S||!has('ror2'))return null;var n=S.life-S.age;if(n<1)return null;
  var Z=mcZ(n),rm=num('rmon'),E=mcEng(S,Z,MC_RUNS,rm,true),res={S:S,runs:MC_RUNS,rate:E.ok/MC_RUNS,p10:mcPct(E.fin,0.1),p50:mcPct(E.fin,0.5),p90:mcPct(E.fin,0.9),n:n};
+ var deadA=E.da.filter(function(x){return x<S.life}).sort(function(a,b){return a-b});res.dep={};[0.1,0.5,0.9].forEach(function(q){res.dep[q]=deadA.length?deadA[Math.min(deadA.length-1,Math.floor(q*MC_RUNS))]:null});
  /* 要有 90% 把握，退休後每月最多可花多少（今天的物價） */
  var lo=0,hi=Math.max(rm*3,100000),capped=false;
  if(mcEng(S,Z,MC_RUNS,hi,false)/MC_RUNS>=0.9){capped=true;lo=hi}else{for(var k=0;k<14;k++){var mid=(lo+hi)/2;if(mcEng(S,Z,MC_RUNS,mid,false)/MC_RUNS>=0.9)lo=mid;else hi=mid}} // 用全部3000次模擬，與主模擬一致
  res.safeMon=Math.floor(lo/1000)*1000;res.safeCap=capped;
- /* 安全提領率：退休第一年要從資產領的比例 */
+ /* 安全提領率 */
  var f=Math.pow(1+S.cpi,S.ret-S.age);res.sp0=S.spAt(S.ret,rm);res.f=f;res.bal=R.balRet;res.rate0=R.balRet>0?res.sp0/R.balRet:(res.sp0>0?9:0);
  return res}
 function mcSt(r){return r>=0.9?'g':r>=0.75?'o':'r'}
@@ -780,7 +781,8 @@ function mcCard(R){var M=R.mc=mcCompute(R);if(!M)return '';
  var h='<div class="card" style="border-left:6px solid '+kw[1]+'">'+QA('🎲','退休金，夠用到 '+life+' 歲的機會有多大？',ans,st)
  +'<div class="lead">原本的試算假設每年都剛好賺同樣的報酬。真實的市場有好有壞，所以這裡讓報酬每年上下變動，重複模擬 '+fmt(M.runs)+' 次，看有幾次到 '+life+' 歲資產還沒用完。</div>';
  function pv(v){return v<=0.5?'已用完':wan(v)}
- h+='<div class="grid">'+kpi('最差的一成',pv(M.p10),life+' 歲時剩下',M.p10<=0.5?CR:CO)+kpi('中間的情況',pv(M.p50),life+' 歲時剩下',CB)+kpi('最好的一成',pv(M.p90),life+' 歲時剩下',CG)+'</div>';h+=window.mcFanSvg?mcFanSvg(M,S):'';
+ function sub(v,q){return v<=0.5&&M.dep[q]!==null?'約 '+M.dep[q]+' 歲用完':life+' 歲時剩下'}
+ h+='<div class="grid">'+kpi('最差的一成',pv(M.p10),sub(M.p10,0.1),M.p10<=0.5?CR:CO)+kpi('中間的情況',pv(M.p50),sub(M.p50,0.5),CB)+kpi('最好的一成',pv(M.p90),sub(M.p90,0.9),CG)+'</div>';h+=window.mcFanSvg?mcFanSvg(M,S):'';
  var want=num('rmon'),okw=M.safeMon>=want;
  h+='<div class="ans a'+(okw?'g':'o')+'" style="font-size:17px"><b>反過來看</b>'+(M.safeCap?'退休後每月花到 '+fmt(M.safeMon)+' 元以上，成功率也都在 90% 以上。':'想有 90% 的把握，退休後每月大約可以花 <span style="color:'+(okw?CG:CO)+'">'+fmt(M.safeMon)+' 元</span>（今天的物價）；你目前想花 '+fmt(want)+' 元，'+(okw?'<span style="color:'+CG+'">在範圍內</span>。':'<span style="color:'+CO+'">超過一些</span>。'))+'</div>';
  h+='<div class="note">怎麼算：退休前每年報酬＝平均 '+fmt(S.r1*100,1)+'%、上下波動約 '+fmt(S.s1*100,0)+'%；退休後平均 '+fmt(S.r2*100,1)+'%、波動約 '+fmt(S.s2*100,0)+'%；生活費每年依通膨 '+fmt(S.cpi*100,1)+'% 往上調，退休金、年金與一次金的算法和上面的曲線相同。波動大小是「假設」，不是實測，可在進階欄位自己改。模擬次數 '+fmt(M.runs)+'，亂數固定，同樣的資料每次結果一樣。<br>「夠穩 90% 以上、要留意 75% 到 90%、偏低低於 75%」是本報告自訂的參考線（90% 是研究常用的基準），不是法規。成功率是方法的結果，不是對未來的預測，也不是保證。</div></div>';
@@ -1204,4 +1206,4 @@ load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)
 <script src="fan.js?v=1"></script>
 <script src="toc.js?v=2"></script>
 </body>
-  </html>
+</html>
