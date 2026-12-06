@@ -700,13 +700,13 @@ function sumCard(R){var T=sixCalc(R),n=[0,0,0];T.forEach(function(x){n[x.L]++});
 
 /* ===== 資產增值表（逐年） ===== */
 function growthCalc(R){var age=num('age'),ret=RETA();if(!R.series||ret<=age)return null;
- var contrib=num('dca')*12/10000,iy=iyEff(ret),r1=eror1()/100,lumpR=0;
+ var contrib=num('dca')*12/10000,iy=iyEff(ret),r1=eror1()/100,cr=CASH_RATE/100,lumpR=0;
  srcList(ret).forEach(function(x){if(!x.m&&x.a===ret&&x.a<Math.max(num('life'),ret+1))lumpR+=num(x.k+'_v')});
- var by={};R.series.forEach(function(q){by[q.a]=q.v});
+ var by={};R.series.forEach(function(q){by[q.a]=q});
  var rows=[],sIn=0,sGr=0;
- for(var a=age;a<ret;a++){var st=by[a],c=(a-age)<iy?contrib:0,g=st*r1,en=st+c+g;sIn+=c;sGr+=g;rows.push({a:a,st:st,c:c,g:g,en:en})}
+ for(var a=age;a<ret;a++){var st=by[a].v,csh=Math.min(by[a].c||0,st),c=(a-age)<iy?contrib:0,g=(st-csh)*r1+csh*cr,en=st+c+g;sIn+=c;sGr+=g;rows.push({a:a,st:st,c:c,g:g,en:en})}
  var preLump=rows[rows.length-1].en;
- return {rows:rows,lumpR:lumpR,sIn:sIn,sGr:sGr,start:rows[0].st,end:preLump+lumpR,preLump:preLump,series:by[ret]}}
+ return {rows:rows,lumpR:lumpR,sIn:sIn,sGr:sGr,start:rows[0].st,end:preLump+lumpR,preLump:preLump,series:by[ret].v}}
 function growthCard(R){var G=growthCalc(R);if(!G)return '';var age=num('age'),ret=RETA(),r1=eror1();
  var h='<div class="card">'+QA('📈','我的資產，每年會長到多少？','現在 '+wan(G.start)+'，到民國 '+rocAt(ret)+' 年（'+ret+' 歲）退休時約 '+wan(G.end)+'：自己再投入 '+wan(G.sIn)+'，投資增值 '+wan(G.sGr)+(G.lumpR>0?'，退休時領一次金 '+wan(G.lumpR):'')+'。','g')
  +'<div class="lead">逐年列出：年初有多少、當年自己投入多少、當年投資增值多少、年底有多少。單位都是「萬」。年底就是下一年的年初。</div>';
@@ -718,7 +718,7 @@ function growthCard(R){var G=growthCalc(R);if(!G)return '';var age=num('age'),re
   h+='</div>'}
  h+='<div class="gyg"><div class="gyr gys"><span class="gya">合計<small>'+N+' 年</small></span><span></span><span class="gyb">+'+fmt(G.sIn)+'</span><span class="gyc">+'+fmt(G.sGr)+'</span><span class="gye">'+fmt(G.preLump)+'</span></div>'
  +(G.lumpR>0?'<div class="gyl">退休時領的一次金 +'+fmt(G.lumpR)+' 萬 → 退休時資產 <b>'+fmt(G.end)+' 萬</b></div>':'<div class="gyl">退休時資產 <b>'+fmt(G.end)+' 萬</b></div>')+'</div>';
- h+='<div class="note">怎麼算：年底資產＝年初資產＋當年自己投入＋當年投資增值；當年投資增值＝年初資產×年報酬率 '+fmt(r1,1)+'%。賺到的錢會一起繼續增值，這就是複利。最後的退休時資產與上面「退休夠不夠用」的「預估」相同。每月投入 '+fmt(num('dca'))+' 元，投入 '+iyEff(ret)+' 年，每年底才放進去（比實際保守一點）。報酬率是假設值，實際會上下波動，不保證，也有虧損可能；本頁不指定任何公司或商品。</div></div>';
+ h+='<div class="note">怎麼算：年底資產＝年初資產＋當年自己投入＋當年投資增值；當年投資增值＝（年初資產−現金）×年報酬率 '+fmt(r1,1)+'%，現金以 0% 利率計、不增值。賺到的錢會一起繼續增值，這就是複利。最後的退休時資產與上面「退休夠不夠用」的「預估」相同。每月投入 '+fmt(num('dca'))+' 元，投入 '+iyEff(ret)+' 年，每年底才放進去（比實際保守一點）。報酬率是假設值，實際會上下波動，不保證，也有虧損可能；本頁不指定任何公司或商品。</div></div>';
  return h}
 
 /* ===== 退休後資產表（逐年） ===== */
@@ -1204,4 +1204,4 @@ load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)
 <script src="fan.js?v=1"></script>
 <script src="toc.js?v=2"></script>
 </body>
- </html>
+  </html>
