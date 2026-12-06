@@ -11,7 +11,7 @@ window.buildToc=function(){
  if(window.drawReport&&!document.querySelector('#res .card'))drawReport();
  if(window.drawMacro)drawMacro();
  if(!document.getElementById('toccss')){var st=document.createElement('style');st.id='toccss';
-  st.textContent='#toc .rh h1{font-size:26px;font-weight:900;color:#0f766e}#toc .rh p{font-size:15px;color:#5b6785;margin-top:2px}'
+  st.textContent='#toc .rh h1{font-size:26px;font-weight:900;color:#fff}#toc .rh p{font-size:15px;color:#d7f5f0;margin-top:2px}'
   +'.tocr{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #dbe4e6;border-radius:14px;padding:14px;margin:8px 0;cursor:pointer;font-size:17px;font-weight:800;color:#1f2a44;line-height:1.4}'
   +'.tocr:active{background:#e6f7f5}'
   +'.tocn{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#0f766e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900}'
