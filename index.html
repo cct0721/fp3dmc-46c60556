@@ -788,20 +788,18 @@ function mcCard(R){var M=R.mc=mcCompute(R);if(!M)return '';
  h+='<div class="note">怎麼算：退休前每年報酬＝平均 '+fmt(S.r1*100,1)+'%、上下波動約 '+fmt(S.s1*100,0)+'%；退休後平均 '+fmt(S.r2*100,1)+'%、波動約 '+fmt(S.s2*100,0)+'%；生活費每年依通膨 '+fmt(S.cpi*100,1)+'% 往上調，退休金、年金與一次金的算法和上面的曲線相同。波動大小是「假設」，不是實測，可在進階欄位自己改。模擬次數 '+fmt(M.runs)+'，亂數固定，同樣的資料每次結果一樣。<br>「夠穩 90% 以上、要留意 75% 到 90%、偏低低於 75%」是本報告自訂的參考線（90% 是研究常用的基準），不是法規。成功率是方法的結果，不是對未來的預測，也不是保證。</div></div>';
  return h}
 function swrCard(R){var M=R.mc||mcCompute(R);if(!M)return '';R.mc=M;var S=M.S,n=M.n;
- var rows=[['你的計畫',M.rate0,0],['Morningstar 2025 研究基準',0.039,1],['4% 規則（Bengen 1994）',0.04,1],['Bengen 2025 更新',0.047,1]];
  var need0=M.sp0<=0.0005;
  var st=need0?'g':M.rate0<=0.039?'g':M.rate0<=0.047?'o':'r';
- var ans=need0?'已達成目標：退休金和年金已涵蓋全部生活費，不需要從資產提領。':'退休第一年要從資產領 <span style="color:'+(st==='g'?CG:st==='o'?CO:CR)+'">'+fmt(M.rate0*100,1)+'%</span>（資產 '+wan(M.bal)+'，領 '+fmt(M.sp0,0)+' 萬）。研究常用的參考線是 3.9% 到 4.7%。';
- var h='<div class="card">'+QA('🧮','退休後每年領多少，比較安全？',ans,st)
- +'<div class="lead">「提領率」＝退休第一年從投資資產領出的錢，除以退休時的資產。比例越低越安全。退休金與年金先扣掉，只算要從資產補的部分。</div>';
- h+='<div style="margin:6px 0">';
- rows.forEach(function(r,i){var mon=M.bal*r[1]/12*10000/M.f,monF=mon*M.f,you=i===0;
-  var ok=need0||mon>=M.sp0/12*10000/M.f*0.9999;
-  var col=you?(st==='g'?CG:st==='o'?CO:CR):'#1e293b';
-  var amt=(you&&need0)?'不需要從資產提領':'退休第一年每月約 '+fmt(monF)+' 元，相當於今天的 '+fmt(mon)+' 元';
-  h+='<div class="smr" style="border-left:8px solid '+(you?col:'#94a3b8')+';'+(you?'background:#f0fdf4;':'')+'"><b style="font-size:17px">'+r[0]+'</b><span style="font-size:22px;font-weight:900;color:'+col+'">'+(you&&need0?'已達成目標':fmt(r[1]*100,1)+'%')+'</span><span class="smd">'+amt+(you?'':(ok?'，夠用':'，不夠'))+'</span></div>'});
- h+='</div>';
- h+='<div class="note">「夠用」＝按這個提領率算出的每月金額，不少於你需要從資產補的金額（'+(need0?'已達成目標':'退休第一年每月約 '+fmt(M.sp0/12*10000)+' 元，相當於今天的 '+fmt(M.sp0/12*10000/M.f)+' 元')+'）。「相當於今天」是用通膨每年 '+(Math.round(S.cpi*1000)/10)+'% 把退休當時的錢折回今天的購買力。<br>參考線的來源與限制：Morningstar《State of Retirement Income》（2025 年版，美國市場資料）算出 3.9%，條件是退休 30 年、90% 的機率不會花光、每年固定調整通膨、不含退休金。Bengen 在 2025 年把他的研究更新為 4.7%（美國歷史資料）。這些是國外研究，不是台灣市場的結果，也不是預測。'+(n!==30?'你的規劃退休期間是 '+n+' 年，研究基準是 30 年；期間較短可以領高一點，較長要抓低一點。':'')+'</div></div>';
+ var kw={g:['在安全範圍內',CG],o:['偏高，要留意',CO],r:['超過安全上限',CR]}[st];
+ var ans=need0?'已達成目標：退休金和年金已涵蓋全部生活費，不需要從資產提領。':(st==='g'?'你的計畫需要的錢，比研究建議的安全上限少，<span style="color:'+CG+'">在安全範圍內</span>。':st==='o'?'你的計畫需要的錢，接近研究建議的安全上限，<span style="color:'+CO+'">偏高，要留意</span>。':'你的計畫需要的錢，<span style="color:'+CR+'">超過研究建議的安全上限</span>，錢可能提早用完。');
+ var h='<div class="card">'+QA('🧮','退休後，每個月可以花多少？',ans,st);
+ if(!need0){
+  var needT=M.sp0/12*10000/M.f,needF=M.sp0/12*10000,loT=M.bal*0.039/12*10000/M.f,hiT=M.bal*0.047/12*10000/M.f;
+  var sc=Math.max(needT,hiT)*1.06;
+  h+='<div style="margin:10px 0 2px;font-weight:900;font-size:17px">你需要</div><div class="bar" style="height:24px"><i style="width:'+(needT/sc*100).toFixed(1)+'%;background:'+kw[1]+'"></i></div><div style="font-size:15px;color:#5b6785;font-weight:700">每月 '+fmt(needT)+' 元（今天的錢）＝退休第一年每月 '+fmt(needF)+' 元</div>';
+  h+='<div style="margin:12px 0 2px;font-weight:900;font-size:17px">研究建議的安全上限</div><div class="bar" style="height:24px"><i style="width:'+(hiT/sc*100).toFixed(1)+'%;background:#94a3b8"></i></div><div style="font-size:15px;color:#5b6785;font-weight:700">每月約 '+fmt(loT)+'～'+fmt(hiT)+' 元（今天的錢）＝退休第一年每月約 '+fmt(loT*M.f)+'～'+fmt(hiT*M.f)+' 元</div>';
+ }
+ h+='<div class="note">安全上限的依據：國外研究認為，退休第一年從資產領出的比例在 3.9%～4.7% 以內比較安全（Morningstar 2025 研究 3.9%、Bengen 1994 年研究 4%、2025 年更新 4.7%；美國資料，不是台灣市場的結果，也不是預測）。「今天的錢」＝用通膨每年 '+(Math.round(S.cpi*1000)/10)+'% 把退休當時的錢折回今天的購買力。'+((S.life-S.ret)!==30?'研究的退休期間是 30 年，你的規劃是 '+(S.life-S.ret)+' 年；期間較短可以稍高，較長要稍低。':'')+'</div></div>';
  return h}
 function mcSetup(R){var age=num('age'),ret=RETA(),life=Math.max(num('life'),ret+1),cpi=ecpi()/100,lumps=srcList(ret).filter(function(x){return !x.m&&x.a<life});
  return {age:age,ret:ret,life:life,cpi:cpi,r1:eror1()/100,r2:num('ror2')/100,s1:mcV1()/100,s2:mcV2()/100,start:num('cash')+invG(),startC:num('cash'),cr:CASH_RATE/100,iy:iyEff(ret),contrib:num('dca')*12/10000,
@@ -1207,4 +1205,4 @@ load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)
 <script src="fan.js?v=1"></script>
 <script src="toc.js?v=2"></script>
 </body>
-</html>
+  </html>
