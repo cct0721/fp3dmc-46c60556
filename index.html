@@ -779,7 +779,7 @@ function mcCard(R){var M=R.mc=mcCompute(R);if(!M)return '';
  var h='<div class="card" style="border-left:6px solid '+kw[1]+'">'+QA('🎲','退休金，夠用到 '+life+' 歲的機會有多大？',ans,st)
  +'<div class="lead">原本的試算假設每年都剛好賺同樣的報酬。真實的市場有好有壞，所以這裡讓報酬每年上下變動，重複模擬 '+fmt(M.runs)+' 次，看有幾次到 '+life+' 歲資產還沒用完。</div>';
  function pv(v){return v<=0.5?'已用完':wan(v)}
- h+='<div class="grid">'+kpi('最差的一成',pv(M.p10),life+' 歲時剩下',M.p10<=0.5?CR:CO)+kpi('中間的情況',pv(M.p50),life+' 歲時剩下',CB)+kpi('最好的一成',pv(M.p90),life+' 歲時剩下',CG)+'</div>';
+ h+='<div class="grid">'+kpi('最差的一成',pv(M.p10),life+' 歲時剩下',M.p10<=0.5?CR:CO)+kpi('中間的情況',pv(M.p50),life+' 歲時剩下',CB)+kpi('最好的一成',pv(M.p90),life+' 歲時剩下',CG)+'</div>';h+=window.mcFanSvg?mcFanSvg(M,S):'';
  var want=num('rmon'),okw=M.safeMon>=want;
  h+='<div class="ans a'+(okw?'g':'o')+'" style="font-size:17px"><b>反過來看</b>'+(M.safeCap?'退休後每月花到 '+fmt(M.safeMon)+' 元以上，成功率也都在 90% 以上。':'想有 90% 的把握，退休後每月大約可以花 <span style="color:'+(okw?CG:CO)+'">'+fmt(M.safeMon)+' 元</span>（今天的物價）；你目前想花 '+fmt(want)+' 元，'+(okw?'<span style="color:'+CG+'">在範圍內</span>。':'<span style="color:'+CO+'">超過一些</span>。'))+'</div>';
  h+='<div class="note">怎麼算：退休前每年報酬＝平均 '+fmt(S.r1*100,1)+'%、上下波動約 '+fmt(S.s1*100,0)+'%；退休後平均 '+fmt(S.r2*100,1)+'%、波動約 '+fmt(S.s2*100,0)+'%；生活費每年依通膨 '+fmt(S.cpi*100,1)+'% 往上調，退休金、年金與一次金的算法和上面的曲線相同。波動大小是「假設」，不是實測，可在進階欄位自己改。模擬次數 '+fmt(M.runs)+'，亂數固定，同樣的資料每次結果一樣。<br>「夠穩 90% 以上、要留意 75% 到 90%、偏低低於 75%」是本報告自訂的參考線（90% 是研究常用的基準），不是法規。成功率是方法的結果，不是對未來的預測，也不是保證。</div></div>';
@@ -1200,5 +1200,6 @@ function saveImg(){var el=document.getElementById('report');toast('產生圖片�
 load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)document.getElementById('demoBadge').style.display='none';drawFill();
 </script>
 <script src="macro.js?v=1"></script>
+<script src="fan.js?v=1"></script>
 </body>
- </html>
+  </html>
