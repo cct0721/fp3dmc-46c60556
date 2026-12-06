@@ -224,7 +224,7 @@ body{background:radial-gradient(1200px 600px at 50% -10%,#e0f7f4 0,#f2f6f7 60%)}
 <div class="wrap">
  <div class="top"><div><h1>財務健檢儀表板</h1><small>3D 版 · 一步一步填，結果立體看懂</small></div><span class="badge" id="demoBadge">範例資料</span></div>
  <div class="sigline">CFP 理財規劃顧問 Peter 專屬報告</div>
- <div class="tabs noprint"><button class="tab on" id="tabFill" onclick="show('fill')">① 填資料</button><button class="tab" id="tabRes" onclick="show('res')">② 看結果</button><button class="tab" id="tabMacro" onclick="show('macro')">③ 總經</button></div>
+ <div class="tabs noprint"><button class="tab on" id="tabFill" onclick="show('fill')">① 填資料</button><button class="tab" id="tabToc" onclick="show('toc')">② 目錄</button><button class="tab" id="tabRes" onclick="show('res')">③ 看結果</button><button class="tab" id="tabMacro" onclick="show('macro')">④ 總經</button></div>
 
  <div id="fill"></div>
  <div id="res" style="display:none">
@@ -236,7 +236,7 @@ body{background:radial-gradient(1200px 600px at 50% -10%,#e0f7f4 0,#f2f6f7 60%)}
   <div id="report"></div>
  </div>
 
-<div id="macro" style="display:none"></div>
+<div id="macro" style="display:none"></div><div id="toc" style="display:none"></div>
 <div class="ftline"><div class="ftx"><div><span>LINE 官方帳號：CFP理財規劃顧問Peter</span> <span>ID @074vpcxz</span> <a href="https://lin.ee/oncaihF" target="_blank" rel="noopener">https://lin.ee/oncaihF</a></div><div><span>手機 0929-802-787</span> <span>Gmail cct0721@gmail.com</span></div></div><div class="ftqr"><img id="qrimg" alt="個人 LINE 加好友 QR"><b>加我個人 LINE</b></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -368,7 +368,7 @@ function drawFill(){
 function go(d){step=clamp(step+d,0,STEPS.length-1);drawFill()}
 function clearAll(){if(!confirm('確定清空所有欄位？（資料只存在這台裝置）'))return;D={};ALL.forEach(function(x){D[x.id]=x.type==='text'?'':(x.type==='chip'?0:0)});['age','ret','life'].forEach(function(k){D[k]=byId(k).def});['cpi','ror1','ror2','iy','bli_a','lab_a','oth_a','enw_e'].forEach(function(k){D[k]=''});demo=false;document.getElementById('demoBadge').style.display='none';save();step=0;drawFill();toast('已清空')}
 function resetDemo(){D=defaults();demo=true;document.getElementById('demoBadge').style.display='';save();step=0;drawFill();toast('已回到範例資料')}
-function show(w){document.getElementById('fill').style.display=w==='fill'?'block':'none';document.getElementById('res').style.display=w==='res'?'block':'none';var _mc=document.getElementById('macro');if(_mc)_mc.style.display=w==='macro'?'block':'none';document.getElementById('tabFill').className='tab'+(w==='fill'?' on':'');document.getElementById('tabRes').className='tab'+(w==='res'?' on':'');var _tm=document.getElementById('tabMacro');if(_tm)_tm.className='tab'+(w==='macro'?' on':'');if(w==='res')drawReport();else if(w==='macro'){if(window.drawMacro)drawMacro();else if(_mc&&!(+(_mc.dataset.tr||0)>30)){_mc.dataset.tr=(+(_mc.dataset.tr||0))+1;setTimeout(function(){show('macro')},200)}}else drawFill();window.scrollTo(0,0)}
+function show(w){document.getElementById('fill').style.display=w==='fill'?'block':'none';document.getElementById('res').style.display=w==='res'?'block':'none';var _mc=document.getElementById('macro');if(_mc)_mc.style.display=w==='macro'?'block':'none';var _tc=document.getElementById('toc');if(_tc)_tc.style.display=w==='toc'?'block':'none';document.getElementById('tabFill').className='tab'+(w==='fill'?' on':'');document.getElementById('tabRes').className='tab'+(w==='res'?' on':'');var _tm=document.getElementById('tabMacro');if(_tm)_tm.className='tab'+(w==='macro'?' on':'');var _tt=document.getElementById('tabToc');if(_tt)_tt.className='tab'+(w==='toc'?' on':'');if(w==='res')drawReport();else if(w==='macro'){if(window.drawMacro)drawMacro();else if(_mc&&!(+(_mc.dataset.tr||0)>30)){_mc.dataset.tr=(+(_mc.dataset.tr||0))+1;setTimeout(function(){show('macro')},200)}}else if(w==='toc'){if(window.buildToc)buildToc()}else drawFill();window.scrollTo(0,0)}
 
 /* ===== 計算 ===== */
 function iyEff(ret){var y=has('iy')?num('iy'):Math.max(ret-num('age'),0);return Math.min(y,Math.max(ret-num('age'),0))}
@@ -1201,5 +1201,6 @@ load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)
 </script>
 <script src="macro.js?v=1"></script>
 <script src="fan.js?v=1"></script>
+<script src="toc.js?v=1"></script>
 </body>
-  </html>
+                                                                                                     </html>
