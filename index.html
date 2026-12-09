@@ -978,13 +978,20 @@ load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)
 <button class="fab noprint" id="navTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">回<br>頂端</button>
 <script>
 (function(){
+  function navTitle(c,i){
+    var h2=c.querySelector('h2');
+    if(h2){var cl=h2.cloneNode(true);var qq=cl.querySelector('.qk');if(qq)qq.remove();var t=cl.textContent.replace(/\s+/g,' ').trim();if(t)return t}
+    var ns=c.querySelectorAll('*');
+    for(var k=0;k<ns.length;k++){if(ns[k].children.length===0){var t2=ns[k].textContent.trim();
+      if(/[\u4e00-\u9fff]/.test(t2)&&!/^[\d.,%\s萬億~～-]+$/.test(t2))return t2.slice(0,30)}}
+    return '第 '+(i+1)+' 張';
+  }
   function navRow(n,tab,i,c){
-    var h2=c.querySelector('h2'),t;
-    if(h2){var cl=h2.cloneNode(true);var qq=cl.querySelector('.qk');if(qq)qq.remove();t=cl.textContent.replace(/\s+/g,' ').trim()}
-    else{t='第 '+(i+1)+' 張'}
-    return '<button class="navr" onclick="navGo(\''+tab+'\','+i+')"><span class="navn">'+n+'</span><span>'+t+'</span></button>';
+    return '<button class="navr" onclick="navGo(\''+tab+'\','+i+')"><span class="navn">'+n+'</span><span>'+navTitle(c,i)+'</span></button>';
   }
   window.openNavToc=function(){
+    if(window.drawReport&&!document.querySelector('#res .card'))drawReport();
+    if(window.drawMacro&&!document.querySelector('#macro .card'))drawMacro();
     var res=document.querySelectorAll('#res .card'),mac=document.querySelectorAll('#macro .card');
     var h='',n=0,i;
     if(!res.length&&!mac.length){h='<div style="color:#475569;font-size:17px;padding:10px 4px">還沒有結果：請先在「填資料」填好，再按「看結果」。</div>'}
