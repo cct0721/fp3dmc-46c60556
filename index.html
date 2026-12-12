@@ -815,7 +815,7 @@ h+='<div class="note">灰色是今天的 '+fmt(e)+' 元。你的實際每月生�
 // asset projection
 var A=num('cash')+invG(),FP=Math.min(num('dvp'),num('inv')),dca=num('dca')*12/10000,cr=CASH_RATE/100,pts=[],bc=num('cash'),b=invG(),p=A;
 for(var y=0;y<=Math.max(ry,0);y++){pts.push({y:y,nom:bc+b+FP,real:(bc+b+FP)/Math.pow(1+c,y),prin:p+FP});bc=bc*(1+cr);b=b*(1+r)+dca;p+=dca}
-h+='<div style="font-weight:800;font-size:18px;margin:16px 0 4px">② 照現在的存法，未來你會有多少錢？</div>';
+h+='<div style="font-weight:800;font-size:18px;margin:16px 0 4px">② 照現在的存法，未來你會有多少錢？</div><div class="note">本圖為金融資產（現金＋投資）走勢，不含房地產與其他資產'+(FP>0?'；含配息產品本金 '+fmt(FP)+' 萬，本金只收配息、不成長不提領':'')+'。</div>';
 if(pts.length<2){h+='<div class="note">已到退休年齡，這裡不另外推估累積。</div></div>';return h}
 var W=640,H=262,pl=58,pr=14,pt=14,pb=46,my=0;pts.forEach(function(q){my=Math.max(my,q.nom,q.prin)});if(my<=0)my=1;
 function X(y){return pl+y/ry*(W-pl-pr)}function Y(v){return pt+(1-v/my)*(H-pt-pb)}
@@ -827,8 +827,8 @@ g+='<path d="'+path('nom')+' L'+X(ry).toFixed(1)+' '+Y(0)+' L'+X(0).toFixed(1)+'
 g+='<path d="'+path('prin')+'" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="3 5"/><path d="'+path('real')+'" fill="none" stroke="#ea8a0c" stroke-width="3.5"/><path d="'+path('nom')+'" fill="none" stroke="#0f766e" stroke-width="4"/>';
 g+='<circle cx="'+X(ry).toFixed(1)+'" cy="'+Y(last.nom).toFixed(1)+'" r="5" fill="#0f766e"/><circle cx="'+X(ry).toFixed(1)+'" cy="'+Y(last.real).toFixed(1)+'" r="5" fill="#ea8a0c"/>';
 h+='<div class="legend"><span><i style="background:#0f766e"></i>帳面金額（含投資賺的）</span><span><i style="background:#ea8a0c"></i>扣掉物價上漲後，相當於今天多少</span><span><i style="background:#94a3b8"></i>只有自己存進去的錢（沒賺到）</span></div><svg viewBox="0 0 '+W+' '+H+'" width="100%">'+g+'</svg><div style="font-size:14px;color:var(--sub);text-align:right">單位：萬元</div>';
-h+='<div class="pc">⏳ 時間會改變金額（續）</div>'; h+='<div class="note" style="background:#ecfdf5;font-size:18px;line-height:1.6;color:#064e3b"><b>白話說：</b>你現在有 <b>'+wan(A)+'</b>（現金加投資）。照目前的存法，'+ry+' 年後（民國 '+rocAt(ret)+' 年）'+kg('帳面會變成 '+wan(last.nom))+'。但那時東西也變貴了，實際買得到的東西，'+ko('只相當於今天的 '+wan(last.real))+'。</div>';
-h+='<div class="grid" style="margin-top:8px">'+kpi('你現在有',wan(A),'現金加投資')+kpi(ry+' 年後帳面會有（民國 '+rocAt(ret)+' 年）',wan(last.nom),'還沒扣掉物價上漲','#0f766e')+kpi('相當於今天的',wan(last.real),'東西變貴後，實際買得到的量','#ea8a0c')+kpi('其中投資賺到的',wan(Math.max(last.nom-last.prin,0)),'自己存進去的共 '+wan(last.prin))+'</div>';
+h+='<div class="pc">⏳ 時間會改變金額（續）</div>'; h+='<div class="note" style="background:#ecfdf5;font-size:18px;line-height:1.6;color:#064e3b"><b>白話說：</b>你現在有 <b>'+wan(A)+'</b>（現金加投資'+(FP>0?'，不含配息產品本金 '+fmt(FP)+' 萬':'')+'）。照目前的存法，'+ry+' 年後（民國 '+rocAt(ret)+' 年）'+kg('帳面會變成 '+wan(last.nom))+'。但那時東西也變貴了，實際買得到的東西，'+ko('只相當於今天的 '+wan(last.real))+'。</div>';
+h+='<div class="grid" style="margin-top:8px">'+kpi('你現在有',wan(A),'現金加投資'+(FP>0?'，不含配息產品本金 '+fmt(FP)+' 萬':''))+kpi(ry+' 年後帳面會有（民國 '+rocAt(ret)+' 年）',wan(last.nom),'還沒扣掉物價上漲','#0f766e')+kpi('相當於今天的',wan(last.real),'東西變貴後，實際買得到的量','#ea8a0c')+kpi('其中投資賺到的',wan(Math.max(last.nom-last.prin,0)),'自己存進去的共 '+wan(last.prin))+'</div>';
 h+='<div class="note"><b>怎麼看這張圖：</b>綠線是帳面上的金額，數字比較大；但未來東西會變貴，所以看橘線，才是「真正買得到多少東西」。這裡現金以 '+CASH_RATE+'% 利率計、不跟投資一起增值，只有投資和每月新投入用投資報酬率推估。自住房屋和貸款沒有算進去。物價和投資報酬都是假設，實際會變動，投資也可能賠錢，請當作大概的參考。</div></div>';
 return h}
 function protCalc(R,years){var T=LAW,soc=num('soc')==1,lbs=num('lbs'),lby=num('lby'),dep=num('dep'),inc=num('inc'),exp=num('exp');
