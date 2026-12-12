@@ -1,7 +1,7 @@
 (function(){
 function tocTitle(h2){var c=h2.cloneNode(true);var q=c.querySelector('.qk');if(q)q.remove();return c.textContent.replace(/\s+/g,' ').trim()}
 window.tocGo=function(tab,idx){show(tab);setTimeout(function(){
- var c=document.querySelectorAll(tab==='res'?'#res .card':'#macro .card')[idx];
+ var c=document.querySelectorAll(({res:'#res .card',inv:'#inv .card',macro:'#macro .card'})[tab])[idx];
  if(!c)return;
  window.scrollTo(0,c.getBoundingClientRect().top+window.pageYOffset-64);
  c.style.outline='3px solid #14b8a6';c.style.outlineOffset='2px';
@@ -18,7 +18,7 @@ window.buildToc=function(){
   +'.tocg{font-size:19px;font-weight:900;color:#0f766e;margin:16px 0 4px;border-left:6px solid #14b8a6;padding-left:10px}';
   document.head.appendChild(st)}
  var h='<div class="rh"><h1>📑 目錄</h1><p>點任何一條，直接跳到那一頁</p></div>';
- var groups=[['③ 看結果','#res .card','res'],['④ 總經','#macro .card','macro']];
+ var groups=[['③ 看結果','#res .card','res'],['④ 投資專區','#inv .card','inv'],['⑤ 總經','#macro .card','macro']];
  var n=0;
  for(var g=0;g<2;g++){
   var cards=document.querySelectorAll(groups[g][1]);
