@@ -20,7 +20,7 @@ window.buildToc=function(){
  var h='<div class="rh"><h1>📑 目錄</h1><p>點任何一條，直接跳到那一頁</p></div>';
  var groups=[['③ 看結果','#res .card','res'],['④ 投資專區','#inv .card','inv'],['⑤ 總經','#macro .card','macro']];
  var n=0;
- for(var g=0;g<2;g++){
+ for(var g=0;g<groups.length;g++){
   var cards=document.querySelectorAll(groups[g][1]);
   if(!cards.length)continue;
   h+='<div class="tocg">'+groups[g][0]+'</div>';
