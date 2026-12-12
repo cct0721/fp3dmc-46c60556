@@ -36,7 +36,7 @@ body.navmode #navTopBtn.show{display:block}
 <div class="wrap">
 <div class="top"><div><h1>財務健檢儀表板</h1><small>投資版 3D v2 · 一步一步填，結果立體看懂　（2026-12-09 導覽升級）</small></div><span class="badge" id="demoBadge">範例資料</span></div>
 <div class="sigline">CFP 理財規劃顧問 Peter 專屬報告</div>
-<div class="tabs noprint"><button class="tab on" id="tabFill" onclick="show('fill')">①填資料</button><button class="tab" id="tabToc" onclick="show('toc')">②目錄</button><button class="tab" id="tabRes" onclick="show('res')">③看結果</button><button class="tab" id="tabMacro" onclick="show('macro')">④總經</button></div>
+<div class="tabs noprint"><button class="tab on" id="tabFill" onclick="show('fill')">①填資料</button><button class="tab" id="tabToc" onclick="show('toc')">②目錄</button><button class="tab" id="tabRes" onclick="show('res')">③看結果</button><button class="tab" id="tabInv" onclick="show('inv')">④投資專區</button><button class="tab" id="tabMacro" onclick="show('macro')">⑤總經</button></div>
 <div id="fill"></div>
 <div id="res" style="display:none">
 <div class="tools">
@@ -45,6 +45,13 @@ body.navmode #navTopBtn.show{display:block}
 <button class="btn" onclick="savePdf()">下載 PDF</button> <button class="btn o" onclick="window.print()">列印</button>
 </div>
 <div id="report"></div>
+</div>
+<div id="inv" style="display:none">
+<div class="tools">
+<button class="btn g" onclick="show('fill')">← 回去修改</button>
+<button class="btn o" onclick="window.print()">列印</button>
+</div>
+<div id="invBody"></div>
 </div>
 <div id="macro" style="display:none"></div><div id="toc" style="display:none"></div>
 <div class="ftline"><div class="ftx"><div><span>LINE 官方帳號：CFP理財規劃顧問Peter</span> <span>ID @074vpcxz</span> <a href="https://lin.ee/oncaihF" target="_blank" rel="noopener">https://lin.ee/oncaihF</a></div><div><span>手機 0929-802-787</span> <span>Gmail cct0721@gmail.com</span></div></div><div class="ftqr"><img id="qrimg" alt="個人 LINE 加好友 QR"><b>加我個人 LINE</b></div></div>
@@ -173,7 +180,7 @@ document.getElementById('fill').innerHTML=h;window.scrollTo(0,0)}
 function go(d){step=clamp(step+d,0,STEPS.length-1);drawFill()}
 function clearAll(){if(!confirm('確定清空所有欄位？（資料只存在這台裝置）'))return;D={};ALL.forEach(function(x){D[x.id]=x.type==='text'?'':(x.type==='chip'?0:0)});['age','ret','life'].forEach(function(k){D[k]=byId(k).def});['cpi','ror1','ror2','iy','bli_a','lab_a','oth_a','enw_e'].forEach(function(k){D[k]=''});demo=false;document.getElementById('demoBadge').style.display='none';save();step=0;drawFill();toast('已清空')}
 function resetDemo(){D=defaults();demo=true;document.getElementById('demoBadge').style.display='';save();step=0;drawFill();toast('已回到範例資料')}
-function show(w){document.getElementById('fill').style.display=w==='fill'?'block':'none';document.getElementById('res').style.display=w==='res'?'block':'none';var _mc=document.getElementById('macro');if(_mc)_mc.style.display=w==='macro'?'block':'none';var _tc=document.getElementById('toc');if(_tc)_tc.style.display=w==='toc'?'block':'none';document.getElementById('tabFill').className='tab'+(w==='fill'?' on':'');document.getElementById('tabRes').className='tab'+(w==='res'?' on':'');var _tm=document.getElementById('tabMacro');if(_tm)_tm.className='tab'+(w==='macro'?' on':'');var _tt=document.getElementById('tabToc');if(_tt)_tt.className='tab'+(w==='toc'?' on':'');if(w==='res')drawReport();else if(w==='macro'){if(window.drawMacro)drawMacro();else if(_mc&&!(+(_mc.dataset.tr||0)>30)){_mc.dataset.tr=(+(_mc.dataset.tr||0))+1;setTimeout(function(){show('macro')},200)}}else if(w==='toc'){if(window.buildToc)buildToc()}else drawFill();window.scrollTo(0,0)}
+function show(w){document.getElementById('fill').style.display=w==='fill'?'block':'none';document.getElementById('res').style.display=w==='res'?'block':'none';var _iv=document.getElementById('inv');if(_iv)_iv.style.display=w==='inv'?'block':'none';var _mc=document.getElementById('macro');if(_mc)_mc.style.display=w==='macro'?'block':'none';var _tc=document.getElementById('toc');if(_tc)_tc.style.display=w==='toc'?'block':'none';document.getElementById('tabFill').className='tab'+(w==='fill'?' on':'');document.getElementById('tabRes').className='tab'+(w==='res'?' on':'');var _ti=document.getElementById('tabInv');if(_ti)_ti.className='tab'+(w==='inv'?' on':'');var _tm=document.getElementById('tabMacro');if(_tm)_tm.className='tab'+(w==='macro'?' on':'');var _tt=document.getElementById('tabToc');if(_tt)_tt.className='tab'+(w==='toc'?' on':'');if(w==='res'||w==='inv')drawReport();else if(w==='macro'){if(window.drawMacro)drawMacro();else if(_mc&&!(+(_mc.dataset.tr||0)>30)){_mc.dataset.tr=(+(_mc.dataset.tr||0))+1;setTimeout(function(){show('macro')},200)}}else if(w==='toc'){if(window.buildToc)buildToc()}else drawFill();window.scrollTo(0,0)}
 function iyEff(ret){var y=has('iy')?num('iy'):Math.max(ret-num('age'),0);return Math.min(y,Math.max(ret-num('age'),0))}
 function incT(){return num('inc')+passMon()}
 function invG(){return Math.max(num('inv')-Math.min(num('dvp'),num('inv')),0)}
@@ -631,7 +638,7 @@ h+='<div class="card">'+QA('🌅','退休夠不夠用？',R.ach>=1?'夠用，達
 h+='<div style="font-size:15px;color:var(--sub);font-weight:700">退休準備達成率</div><div class="bar" style="height:22px"><i style="width:'+ac.toFixed(0)+'%;background:'+colOf(ac)+'"></i></div><div style="display:flex;justify-content:space-between;font-weight:800"><span style="color:'+colOf(ac)+'">'+fmt(R.ach*100,0)+'%</span><span style="color:var(--sub);font-size:15px">需要 '+wan(R.retNeed)+'　預估 '+wan(R.balRet)+'</span></div>';
 h+='<div class="legend" style="margin-top:8px"><span><i style="background:'+(R.depl?'#dc2626':'#0f766e')+'"></i>目前計畫</span>'+(R.series2?'<span><i style="background:#16a34a"></i>多投入 '+fmt(R.extraRound)+' 元/月後</span>':'')+'<span><i style="background:#ea8a0c"></i>退休年齡</span>'+(R.gap?'<span><i style="background:#2563eb"></i>其中現金餘額</span><span><i style="background:#fca5a5"></i>空窗期</span>':'')+'</div><div style="margin-top:6px">'+curve(R)+'</div><div class="note">折線是「可動用的現金與投資」隨年齡的變化（不含自住房屋）。'+(R.depl?'依目前假設，資產約在 <b>'+rocTxt(R.depl-1)+'（'+(R.depl-1)+' 歲）</b>用完。':'依目前假設，資產可以撐到 <b>'+rocTxt(num('life'))+'（'+num('life')+' 歲）</b>。')+(R.retGap>0&&R.extraMon>0?' 想補足缺口，每月要再多投入約 <b>'+fmt(Math.ceil(R.extraMon/1000)*1000)+' 元</b>。':'')+'</div>'+retNote(R)+'</div>';
 }
-h+=growthCard(R);h+=mcCard(R);h+=swrCard(R);h+=retCard(R);h+=fundCards();
+h+=growthCard(R);h+=mcCard(R);h+=swrCard(R);h+=retCard(R);
 h+=freeCard();
 // protection
 h+=protCard(R);
@@ -650,7 +657,7 @@ h+=SIXHOW;
 h+=asmCard(R);
 h+=sumCard(R);
 h+='<div class="note"><b>說明與限制：</b>本頁為依您輸入資料所做的概算，不構成投資、保險或稅務建議，也不代表任何保險商品推薦。報酬、通膨為假設值，實際會變動。投資型商品有盈虧風險。<br>數字依據：遺產稅／贈與稅免稅額取自財政部公告（115年 1,333萬／244萬；116年 1,492萬／273萬，民國 115 年 12 月 1 日 公告）；勞保老年年金法定請領年齡 115 年起為 65 歲（勞保局）。資料只存在這台裝置，不會上傳。</div>';
-document.getElementById('report').innerHTML=h;applyRot();SC3.forEach(bindDrag)}
+document.getElementById('report').innerHTML=h;var _ivb=document.getElementById('invBody');if(_ivb)_ivb.innerHTML=fundCards();applyRot();SC3.forEach(bindDrag)}
 function shade(h,f){var n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;function m(x){return Math.max(0,Math.min(255,Math.round(f<0?x*(1+f):x+(255-x)*f)))}return '#'+((1<<24)+(m(r)<<16)+(m(g)<<8)+m(b)).toString(16).slice(1)}
 function colset(h){return ['linear-gradient('+shade(h,.28)+','+h+')',shade(h,-.35),shade(h,.45)]}
 function kpi(k,v,d,c){var sc=c||'#14b8a6';return '<div class="kpi"><span class="sph" style="background:radial-gradient(circle at 34% 28%,#fff 0,'+sc+' 48%,'+shade(sc,-.3)+' 100%)"></span><div class="k">'+k+'</div><div class="v"'+(c?' style="color:'+c+'"':'')+'>'+v+'</div><div class="d">'+d+'</div></div>'}
